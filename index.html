@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تطبيق أبو حميد — ألعاب الشلّة</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #f5f5f5;
+    --muted: #888;
+    --gold: #e3b41f;
+    --gold-dark: #a37708;
+  }
+  body.light {
+    --bg: #faf6ec;
+    --surface: #ffffff;
+    --surface2: #f5efe0;
+    --border: #e5dcc5;
+    --text: #1a1408;
+    --muted: #7a6a4a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background .4s, color .4s;
+  }
+
+  /* خلفية متحركة */
+  .bg-orbs {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    pointer-events: none;
+  }
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(90px); opacity: .25;
+    animation: float 12s ease-in-out infinite;
+  }
+  .orb1 { width: 400px; height: 400px; background: #e3b41f; top: -100px; right: -100px; }
+  .orb2 { width: 350px; height: 350px; background: #a37708; bottom: 10%; left: -80px; animation-delay: -4s; }
+  .orb3 { width: 300px; height: 300px; background: #ffd966; top: 50%; left: 40%; animation-delay: -8s; opacity: .15; }
+  @keyframes float {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(40px,-30px) scale(1.1); }
+    66% { transform: translate(-30px,40px) scale(.95); }
+  }
+
+  /* الهيدر */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,10,.85); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  body.light header { background: rgba(255,255,255,.85); }
+  .nav {
+    max-width: 1200px; margin: 0 auto; padding: 1rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-size: 1.4rem; font-weight: 700;
+    background: linear-gradient(135deg, #e3b41f, #ffd966);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .nav-buttons { display: flex; gap: .75rem; align-items: center; }
+  .btn {
+    padding: .6rem 1.2rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-family: inherit; font-size: .9rem;
+    cursor: pointer; transition: all .25s;
+    font-weight: 500;
+  }
+  .btn:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .btn-primary {
+    background: linear-gradient(135deg, #e3b41f, #c9980a);
+    color: #0a0a0a; border: none; font-weight: 700;
+  }
+  .btn-primary:hover { box-shadow: 0 8px 25px rgba(227,180,31,.4); }
+  .theme-btn {
+    width: 42px; height: 42px; border-radius: 50%; padding: 0;
+    display: grid; place-items: center; font-size: 1.2rem;
+  }
+
+  /* الهيرو */
+  .hero {
+    max-width: 1200px; margin: 0 auto;
+    padding: 5rem 1.5rem 3rem;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-weight: 700; line-height: 1.15;
+    margin-bottom: 1.2rem;
+    background: linear-gradient(135deg, var(--text) 30%, #e3b41f);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero .tagline {
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    color: var(--muted); margin-bottom: 2.5rem;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .4rem 1rem; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: .85rem; color: var(--gold); margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+  .pulse {
+    width: 8px; height: 8px; border-radius: 50%; background: #e3b41f;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(227,180,31,.6); }
+    50% { opacity: .6; box-shadow: 0 0 0 10px rgba(227,180,31,0); }
+  }
+  .hero-buttons {
+    display: flex; gap: 1rem; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 3rem;
+  }
+  .hero-buttons .btn {
+    padding: .9rem 2rem; font-size: 1rem;
+  }
+
+  /* إحصائيات */
+  .stats {
+    display: flex; justify-content: center; gap: 3rem;
+    flex-wrap: wrap; margin-top: 2rem;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-size: 2.2rem; font-weight: 700; color: var(--gold);
+  }
+  .stat-label { font-size: .85rem; color: var(--muted); }
+
+  /* قسم الألعاب */
+  .section {
+    max-width: 1200px; margin: 0 auto; padding: 3rem 1.5rem 5rem;
+  }
+  .section-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700; text-align: center; margin-bottom: .5rem;
+  }
+  .section-sub {
+    text-align: center; color: var(--muted); margin-bottom: 2.5rem;
+  }
+
+  /* فلاتر */
+  .filters {
+    display: flex; gap: .6rem; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 2rem;
+  }
+  .filter-btn {
+    padding: .5rem 1.1rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-family: inherit; font-size: .85rem;
+    cursor: pointer; transition: all .25s; font-weight: 500;
+  }
+  .filter-btn.active {
+    background: var(--gold); color: #0a0a0a; border-color: var(--gold);
+  }
+
+  /* شبكة الألعاب */
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1rem;
+  }
+  .game-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all .3s cubic-bezier(.34,1.56,.64,1);
+    overflow: hidden;
+    opacity: 0; transform: translateY(30px);
+  }
+  .game-card.reveal { opacity: 1; transform: translateY(0); }
+  .game-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at top right, rgba(227,180,31,.15), transparent 70%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .game-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: var(--gold);
+    box-shadow: 0 15px 40px rgba(227,180,31,.15);
+  }
+  .game-card:hover::before { opacity: 1; }
+  .game-icon {
+    font-size: 2.5rem; margin-bottom: 1rem;
+    transition: transform .3s;
+  }
+  .game-card:hover .game-icon { transform: scale(1.15) rotate(-5deg); }
+  .game-name {
+    font-size: 1.15rem; font-weight: 700; margin-bottom: .4rem;
+  }
+  .game-players {
+    font-size: .8rem; color: var(--muted); margin-bottom: .8rem;
+  }
+  .game-cat {
+    display: inline-block; font-size: .72rem;
+    padding: .2rem .6rem; border-radius: 999px;
+    background: var(--surface2); color: var(--gold);
+    border: 1px solid var(--border);
+  }
+
+  /* المودال */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.7);
+    backdrop-filter: blur(8px);
+    display: none; place-items: center; z-index: 100;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: grid; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 2rem;
+    max-width: 480px; width: 100%;
+    text-align: center;
+    animation: popIn .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal h2 { font-size: 1.5rem; margin-bottom: .5rem; }
+  .modal p { color: var(--muted); margin-bottom: 1.5rem; font-size: .9rem; }
+  .modal-actions { display: flex; gap: .75rem; flex-direction: column; }
+  .modal-actions .btn { width: 100%; padding: .9rem; }
+  .code-input {
+    width: 100%; padding: 1rem; font-size: 1.5rem; text-align: center;
+    letter-spacing: .3rem; font-weight: 700;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text);
+    font-family: inherit; margin-bottom: 1rem; text-transform: uppercase;
+  }
+  .code-input:focus { outline: none; border-color: var(--gold); }
+  .close-modal {
+    position: absolute; top: 1rem; left: 1rem;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); cursor: pointer; font-size: 1rem;
+    display: grid; place-items: center;
+  }
+  .modal { position: relative; }
+
+  /* التنبيه */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--gold); color: #0a0a0a;
+    padding: .8rem 1.5rem; border-radius: 999px;
+    font-weight: 700; font-size: .9rem;
+    transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+    z-index: 200;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  footer {
+    text-align: center; padding: 2rem 1.5rem;
+    color: var(--muted); font-size: .85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    .stats { gap: 1.5rem; }
+    .stat-num { font-size: 1.6rem; }
+    .nav-buttons .btn span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<header>
+  <div class="nav">
+    <div class="logo">🎮 تطبيق أبو حميد</div>
+    <div class="nav-buttons">
+      <button class="btn theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+      <button class="btn btn-primary" onclick="openModal('create')">إنشاء جلسة</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-badge">
+    <span class="pulse"></span>
+    فردي وجماعي حتى ٢٠ لاعب
+  </div>
+  <h1>اللعب يحلى مع الشلّة!</h1>
+  <p class="tagline">١٥ لعبة جماعية بأسلوب عصري — أنيميشن، أصوات، لوحة صدارة، وجلسات بأكواد</p>
+  <div class="hero-buttons">
+    <button class="btn btn-primary" onclick="openModal('create')">🎯 إنشاء جلسة</button>
+    <button class="btn" onclick="openModal('join')">🔑 دخول بكود</button>
+    <button class="btn" onclick="document.getElementById('games').scrollIntoView()">🎲 تصفح الألعاب</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-num" data-count="15">0</div><div class="stat-label">لعبة</div></div>
+    <div class="stat"><div class="stat-num" data-count="20">0</div><div class="stat-label">أقصى لاعبين</div></div>
+    <div class="stat"><div class="stat-num" data-count="3">0</div><div class="stat-label">تصنيفات</div></div>
+    <div class="stat"><div class="stat-num" data-count="100">0</div><div class="stat-label">% مجاني</div></div>
+  </div>
+</section>
+
+<section class="section" id="games">
+  <h2 class="section-title">🎲 اختر لعبتك</h2>
+  <p class="section-sub">١٥ لعبة تناسب كل الأذواق — من الأسئلة للتحديات للاجتماعية</p>
+  <div class="filters" id="filters"></div>
+  <div class="games-grid" id="gamesGrid"></div>
+</section>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  تطبيق أبو حميد © 2025 — اللعب يحلى مع الشلّة 🎮
+</footer>
+
+<script>
+const games = [
+  { id:'letters', name:'حروف مع كوير', players:'لاعبان فأكثر', cat:'أسئلة', icon:'🔤', desc:'خمّن الكلمة حرفاً حرفاً قبل ما يخلص الوقت' },
+  { id:'mafia', name:'المافيا', players:'٥ لاعبين فأكثر', cat:'اجتماعية', icon:'🕵️', desc:'فريق مخفي بينكم — اكتشفوه قبل ما يسيطر' },
+  { id:'roulette', name:'الرولت', players:'فردي أو جماعي', cat:'تحديات', icon:'🎲', desc:'عجلة التحديات — اختر وواجه مصيرك' },
+  { id:'offtopic', name:'بره السالفة', players:'٣ لاعبين فأكثر', cat:'اجتماعية', icon:'🗣️', desc:'لعبة الكلام والتمثيل — مين الكذّاب؟' },
+  { id:'flags', name:'الأعلام', players:'فردي أو جماعي', cat:'أسئلة', icon:'🏴', desc:'علم يظهر — خمّن أي دولة' },
+  { id:'riddles', name:'الفوازير', players:'فردي أو جماعي', cat:'أسئلة', icon:'🧩', desc:'ألغاز ذكية تحتاج تفكير سريع' },
+  { id:'truefalse', name:'صح أو غلط', players:'فردي أو جماعي', cat:'أسئلة', icon:'✅', desc:'عبارة تظهر — صح ولا غلط؟' },
+  { id:'price', name:'خمّن السعر', players:'لاعبان فأكثر', cat:'تحديات', icon:'💰', desc:'منتج يظهر — خمّن كم سعره' },
+  { id:'unknownlang', name:'اللغة المجهولة', players:'فردي أو جماعي', cat:'أسئلة', icon:'🌍', desc:'جملة بلغة غريبة — خمّن أي لغة' },
+  { id:'whowrote', name:'مين كتبها؟', players:'٣ لاعبين فأكثر', cat:'اجتماعية', icon:'✍️', desc:'جملة تظهر — خمّن مين كتبها' },
+  { id:'impostor', name:'المخادع', players:'٣ لاعبين فأكثر', cat:'اجتماعية', icon:'🎭', desc:'واحد مخادع بينكم — اكتشفوه' },
+  { id:'bachelor', name:'عزابي فيود', players:'لاعبان فأكثر', cat:'اجتماعية', icon:'🥂', desc:'لعبة اجتماعية ممتعة للشلّة' },
+  { id:'guesschallenge', name:'تحدي التخمين', players:'لاعبان فأكثر', cat:'تحديات', icon:'🔍', desc:'خمّن الشي من التلميحات' },
+  { id:'describe', name:'وصف دون ذكر', players:'٣ لاعبين فأكثر', cat:'تحديات', icon:'🚫', desc:'اوصف الشي بدون ما تقول اسمه' },
+  { id:'auction', name:'المزاد', players:'لاعبان فأكثر', cat:'تحديات', icon:'🔨', desc:'زايد على الشي — مين ياخذه؟' },
+];
+const categories = ['الكل','أسئلة','تحديات','اجتماعية'];
+let currentFilter = 'الكل';
+
+// بناء الفلاتر
+const filtersEl = document.getElementById('filters');
+categories.forEach(cat => {
+  const b = document.createElement('button');
+  b.className = 'filter-btn' + (cat === currentFilter ? ' active' : '');
+  b.textContent = cat;
+  b.onclick = () => {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderGames();
+  };
+  filtersEl.appendChild(b);
+});
+
+// بناء الألعاب
+function renderGames() {
+  const grid = document.getElementById('gamesGrid');
+  grid.innerHTML = '';
+  const list = currentFilter === 'الكل' ? games : games.filter(g => g.cat === currentFilter);
+  list.forEach((g, i) => {
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.innerHTML = `
+      <div class="game-icon">${g.icon}</div>
+      <div class="game-name">${g.name}</div>
+      <div class="game-players">👥 ${g.players}</div>
+      <div class="game-cat">${g.cat}</div>
+    `;
+    card.onclick = () => showToast(`🎮 ${g.name} — قريباً!`);
+    grid.appendChild(card);
+    setTimeout(() => card.classList.add('reveal'), i * 60);
+  });
+}
+renderGames();
+
+// Scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('reveal');
+  });
+}, { threshold: 0.1 });
+
+// عدّادات
+function animateCounters() {
+  document.querySelectorAll('.stat-num').forEach(el => {
+    const target = +el.dataset.count;
+    let current = 0;
+    const step = target / 40;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) { current = target; clearInterval(timer); }
+      el.textContent = Math.floor(current);
+    }, 30);
+  });
+}
+setTimeout(animateCounters, 500);
+
+// الوضع الليلي/النهاري
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  const isLight = document.body.classList.contains('light');
+  document.getElementById('themeBtn').textContent = isLight ? '☀️' : '🌙';
+  localStorage.setItem('theme', isLight ? 'light' : 'dark');
+}
+if (localStorage.getItem('theme') === 'light') {
+  document.body.classList.add('light');
+  document.getElementById('themeBtn').textContent = '☀️';
+}
+
+// المودال
+function openModal(type) {
+  const overlay = document.getElementById('modalOverlay');
+  const content = document.getElementById('modalContent');
+  if (type === 'create') {
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    content.innerHTML = `
+      <button class="close-modal" onclick="closeModal()">✕</button>
+      <h2>🎯 جلسة جديدة</h2>
+      <p>شارك هذا الكود مع أصحابك عشان ينضمون</p>
+      <div class="code-input" style="cursor:pointer" onclick="copyCode('${code}')">${code}</div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="copyCode('${code}')">📋 نسخ الكود</button>
+        <button class="btn" onclick="closeModal()">إغلاق</button>
+      </div>
+    `;
+  } else {
+    content.innerHTML = `
+      <button class="close-modal" onclick="closeModal()">✕</button>
+      <h2>🔑 دخول بكود</h2>
+      <p>اكتب الكود اللي عطاك إياه صاحب الجلسة</p>
+      <input class="code-input" id="joinCode" placeholder="ABC123" maxlength="6">
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="joinSession()">دخول</button>
+        <button class="btn" onclick="closeModal()">إلغاء</button>
+      </div>
+    `;
+  }
+  overlay.classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function copyCode(code) {
+  navigator.clipboard?.writeText(code);
+  showToast('📋 تم نسخ الكود: ' + code);
+}
+function joinSession() {
+  const code = document.getElementById('joinCode').value.trim().toUpperCase();
+  if (code.length < 4) { showToast('⚠️ اكتب كود صحيح'); return; }
+  showToast('✅ جاري الانضمام للجلسة ' + code + '...');
+  closeModal();
+}
+
+// التنبيهات
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// أصوات (Web Audio API)
+function playSound(freq = 440, dur = 0.1) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch(e) {}
+}
+document.querySelectorAll('.btn').forEach(b => {
+  b.addEventListener('mouseenter', () => playSound(660, 0.05));
+});
+</script>
+</body>
+</html>
